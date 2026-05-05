@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Widget – Doc Card Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#e5e8ed;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+
+.widget{width:380px;height:680px;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;}
+
+/* Header */
+.chat-header{background:#fff;padding:16px 20px;border-bottom:1px solid #e8ecf1;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.header-left{display:flex;align-items:center;gap:12px;}
+.logo-wrap{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;}
+.logo-wrap img{width:100%;height:100%;object-fit:contain;}
+.online-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;background:#10b981;border:2px solid #fff;border-radius:50%;}
+.header-title h1{font-size:16px;font-weight:600;color:#1a1a1a;}
+.header-title p{font-size:12px;color:#9ca3af;margin-top:2px;}
+.close-btn{width:32px;height:32px;border:none;background:#f3f4f6;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:18px;}
+
+/* Messages */
+.chat-messages{flex:1;overflow-y:auto;padding:16px;background:#fafbfc;display:flex;flex-direction:column;gap:14px;}
+.chat-messages::-webkit-scrollbar{width:4px;}
+.chat-messages::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px;}
+.msg{display:flex;flex-direction:column;}
+.msg.user{align-items:flex-end;}
+.bubble{padding:11px 14px;border-radius:18px;max-width:85%;font-size:13.5px;line-height:1.55;}
+.msg.bot .bubble{background:#f3f4f6;color:#1a1a1a;border-bottom-left-radius:4px;}
+.msg.user .bubble{background:#2563EB;color:#fff;border-bottom-right-radius:4px;}
+.msg-meta{font-size:10.5px;color:#9ca3af;margin-top:5px;}
+
+/* Typing */
+.dot{width:7px;height:7px;background:#9ca3af;border-radius:50%;animation:bounce 1.4s infinite;display:inline-block;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* Input */
+.chat-input-area{padding:10px 14px 14px;background:#fff;border-top:1px solid #e8ecf1;flex-shrink:0;}
+.input-row{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e5e7eb;border-radius:24px;padding:4px 4px 4px 14px;transition:border-color .2s;}
+.input-row:focus-within{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.chat-input{flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;background:transparent;color:#1a1a1a;padding:6px 0;}
+.chat-input::placeholder{color:#9ca3af;}
+.send-btn{width:34px;height:34px;border:none;background:#e5e7eb;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;}
+.send-btn:hover{background:#2563EB;}
+.send-btn:hover svg{color:#fff;}
+.send-btn svg{width:15px;height:15px;color:#6b7280;transition:color .2s;}
+.chat-footer-txt{padding:6px 14px 10px;text-align:center;font-size:10.5px;color:#9ca3af;}
+
+/* Quick replies */
+.qr-wrap{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+.qr-btn{background:#dbeafe;border:none;border-radius:20px;padding:8px 14px;font-size:12.5px;font-weight:500;color:#1e40af;cursor:pointer;text-align:left;font-family:inherit;transition:background .15s;}
+.qr-btn:hover{background:#bfdbfe;}
+
+/* ── Nationality picker ── */
+.nat-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:8px;}
+.nat-card-title{font-size:11px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+.nat-search{width:100%;padding:7px 12px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:13px;font-family:inherit;color:#1e293b;outline:none;margin-bottom:10px;transition:border-color .2s;}
+.nat-search:focus{border-color:#2563EB;}
+.nat-search::placeholder{color:#94a3b8;}
+.nat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:170px;overflow-y:auto;}
+.nat-grid::-webkit-scrollbar{width:3px;}
+.nat-grid::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px;}
+.nat-btn{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1.5px solid #e2e8f0;border-radius:9px;background:#f8fafc;cursor:pointer;font-size:12.5px;font-weight:500;color:#334155;transition:all .15s;font-family:inherit;}
+.nat-btn:hover{border-color:#2563EB;background:#eff6ff;color:#2563EB;}
+.nat-flag{font-size:16px;line-height:1;}
+
+/* ── Visa check result ── */
+.visa-result{margin-top:8px;border-radius:14px;overflow:hidden;border:1.5px solid #e2e8f0;}
+.visa-result-header{padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.visa-result-header.needed{background:#fef9c3;border-bottom:1px solid #fde68a;}
+.visa-result-header.free{background:#f0fdf4;border-bottom:1px solid #bbf7d0;}
+.visa-result-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.visa-result-icon.needed{background:#fef3c7;color:#d97706;}
+.visa-result-icon.free{background:#dcfce7;color:#16a34a;}
+.visa-result-icon svg{width:18px;height:18px;}
+.visa-result-title{font-size:13px;font-weight:700;color:#1e293b;line-height:1.3;}
+.visa-result-sub{font-size:12px;color:#64748b;margin-top:2px;}
+
+/* ── Doc button (appears after visa check) ── */
+.doc-trigger-btn{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;transition:background .12s;background:#fff;}
+.doc-trigger-btn:hover{background:#f8fafc;}
+.doc-trigger-icon{width:36px;height:36px;border-radius:10px;background:#eff6ff;color:#2563EB;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-trigger-icon svg{width:18px;height:18px;}
+.doc-trigger-body{flex:1;}
+.doc-trigger-label{font-size:13px;font-weight:600;color:#2563EB;}
+.doc-trigger-sub{font-size:11.5px;color:#64748b;margin-top:1px;}
+.doc-trigger-arr{color:#bfdbfe;}
+.doc-trigger-arr svg{width:14px;height:14px;}
+
+/* ── Document list ── */
+.doc-list-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;margin-top:8px;overflow:hidden;}
+.doc-list-header{padding:11px 14px 10px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;}
+.doc-list-dest{font-size:13px;font-weight:700;color:#1e293b;}
+.doc-list-dest span{font-size:10px;font-weight:600;background:#eff6ff;color:#2563EB;padding:2px 7px;border-radius:8px;margin-left:6px;}
+.doc-section-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;padding:8px 14px 4px;}
+.doc-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid #f8fafc;}
+.doc-item:last-child{border-bottom:none;}
+.doc-item:hover{background:#f8fafc;}
+.doc-item-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-item-icon svg{width:18px;height:18px;}
+.ic-passport{background:#eff6ff;color:#2563EB;}
+.ic-photo{background:#fdf4ff;color:#9333ea;}
+.ic-ticket{background:#f0fdf4;color:#16a34a;}
+.ic-hotel{background:#fff7ed;color:#ea580c;}
+.ic-bank{background:#f0fdf4;color:#15803d;}
+.ic-gcc{background:#fef3c7;color:#d97706;}
+.ic-vaccine{background:#f0fdfa;color:#0d9488;}
+.ic-letter{background:#fce7f3;color:#db2777;}
+.ic-itinerary{background:#f5f3ff;color:#7c3aed;}
+.ic-insurance{background:#fef2f2;color:#dc2626;}
+.doc-item-body{flex:1;}
+.doc-item-label{font-size:13px;font-weight:600;color:#1e293b;}
+.doc-item-sub{font-size:11.5px;color:#64748b;margin-top:1px;}
+.doc-item-arr svg{width:14px;height:14px;color:#cbd5e1;}
+.doc-cond-section{background:#fffbeb;border-top:1.5px dashed #fde68a;}
+.doc-cond-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;padding:2px 7px;border-radius:6px;margin:8px 14px 0;}
+.doc-footer-btns{padding:10px 14px;display:flex;gap:6px;border-top:1px solid #f1f5f9;flex-wrap:wrap;}
+.doc-footer-btn{font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-family:inherit;transition:all .15s;}
+.doc-footer-btn:hover{border-color:#2563EB;color:#2563EB;}
+
+/* ── Guide bottom sheet ── */
+.guide-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:500;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);}
+.guide-overlay.open{display:flex;}
+.guide-sheet{background:#fff;border-radius:20px 20px 0 0;width:380px;max-height:88vh;overflow-y:auto;padding:20px;box-shadow:0 -8px 40px rgba(0,0,0,.15);}
+.guide-drag{width:36px;height:4px;background:#e2e8f0;border-radius:2px;margin:0 auto 16px;}
+.guide-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.guide-icon svg{width:26px;height:26px;}
+.guide-title{font-size:18px;font-weight:700;color:#1e293b;margin-bottom:6px;}
+.guide-desc{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:16px;}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.cmp-box{border-radius:12px;padding:12px;text-align:center;}
+.cmp-box.good{background:#f0fdf4;border:1.5px solid #bbf7d0;}
+.cmp-box.bad{background:#fef2f2;border:1.5px solid #fecaca;}
+.cmp-lbl{font-size:11px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:4px;}
+.cmp-lbl.good{color:#16a34a;}
+.cmp-lbl.bad{color:#dc2626;}
+.chk-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.chk-item{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;}
+.chk-item svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;}
+.chk-item.ok{color:#1e293b;}
+.chk-item.ok svg{color:#16a34a;}
+.chk-item.no{color:#64748b;}
+.chk-item.no svg{color:#dc2626;}
+.tip-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:11px 13px;margin-bottom:14px;}
+.tip-title{font-size:11px;font-weight:700;color:#2563EB;margin-bottom:6px;}
+.tip-list{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.tip-list li{font-size:12px;color:#475569;padding-left:12px;position:relative;}
+.tip-list li::before{content:"•";position:absolute;left:0;color:#2563EB;}
+.mock-box{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;font-size:12px;}
+.mock-label{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+.mock-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;}
+.mock-row:last-child{border-bottom:none;}
+.mock-row .k{color:#94a3b8;}
+.mock-row .v{font-weight:600;color:#1e293b;}
+.mock-row .v.hi{background:#dcfce7;color:#166534;padding:1px 6px;border-radius:5px;}
+.guide-close-btn{width:100%;margin-top:14px;padding:12px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;border:none;border-radius:12px;cursor:pointer;font-family:inherit;transition:background .15s;}
+.guide-close-btn:hover{background:#1d4ed8;}
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="logo-wrap">
+        <img src="https://cdn.ee-api.com/static/passporta.com/img/logo/passporta-logo.svg" alt="Passi">
+        <div class="online-dot"></div>
+      </div>
+      <div class="header-title">
+        <h1>Passi ✨</h1>
+        <p>AI Virtual Assistant</p>
+      </div>
+    </div>
+    <button class="close-btn">✕</button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">
+      <div class="bubble">Cześć! Jestem Passi, wirtualny asystent Passporta.<br><br>W czym mogę Ci dzisiaj pomóc?</div>
+      <div class="msg-meta">Passi · <span id="initTime"></span></div>
+      <div class="qr-wrap">
+        <button class="qr-btn" onclick="userSend('Sprawdź status mojego wniosku')">📋 Sprawdź status wniosku</button>
+        <button class="qr-btn" onclick="userSend('Jakie dokumenty są potrzebne do wizy?')">📄 Wymagane dokumenty do wizy</button>
+        <button class="qr-btn" onclick="userSend('Ile kosztuje wiza?')">💬 Mam inne pytanie</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="input-row">
+      <input class="chat-input" id="chatInput" placeholder="Message..." autocomplete="off"
+        onkeypress="if(event.key==='Enter')userSend(this.value)">
+      <button class="send-btn" onclick="userSend(document.getElementById('chatInput').value)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="chat-footer-txt">Information provided is for guidance only.</div>
+</div>
+
+
+<!-- ══════════ GUIDE SHEETS ══════════ -->
+
+<!-- PASSPORT -->
+<div class="guide-overlay" id="guide-passport" onclick="if(event.target===this)closeGuide('passport')">
+  <div class="guide-sheet">
+    <div class="guide-drag"></div>
+    <div class="guide-icon ic-passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 17c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg></div>
+    <div class="guide-title">Passport copy</div>
+    <div class="guide-desc">Open to the photo/data page. Lay flat on a table and photograph from directly above — all 4 corners must be visible. Color only.</div>
+    <div class="cmp">
+      <div class="cmp-box good">
+        <div class="cmp-lbl good"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2 9 6 13 14 4"/></svg>Accepted</div>
+        <svg width="110" height="76" viewBox="0 0 110 76">
+          <rect x="5" y="4" width="100" height="68" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <rect x="13" y="12" width="26" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1"/>
+          <circle cx="26" cy="22" r="6" fill="#16a34a" opacity=".3"/>
+          <rect x="46" y="14" width="54" height="4" rx="2" fill="#16a34a" opacity=".25"/>
+          <rect x="46" y="23" width="42" height="3" rx="2" fill="#16a34a" opacity=".2"/>
+          <rect x="46" y="31" width="46" height="3" rx="2" fill="#16a34a" opacity=".2"/>
+          <rect x="5" y="4" width="9" height="2.5" rx="1" fill="#16a34a"/>
+          <rect x="5" y="4" width="2.5" height="9" rx="1" fill="#16a34a"/>
+          <rect x="96" y="4" width="9" height="2.5" rx="1" fill="#16a34a"/>
+          <rect x="102.5" y="4" width="2.5" height="9" rx="1" fill="#16a34a"/>
+          <rect x="5" y="69.5" width="9" height="2.5" rx="1" fill="#16a34a"/>
+          <rect x="5" y="63" width="2.5" height="9" rx="1" fill="#16a34a"/>
+          <rect x="96" y="69.5" width="9" height="2.5" rx="1" fill="#16a34a"/>
+          <rect x="102.5" y="63" width="2.5" height="9" rx="1" fill="#16a34a"/>
+          <rect x="10" y="56" width="90" height="3.5" rx="1" fill="#16a34a" opacity=".15"/>
+          <rect x="10" y="62" width="90" height="3.5" rx="1" fill="#16a34a" opacity=".15"/>
+        </svg>
+        <div style="font-size:10.5px;color:#166534;font-weight:600;text-align:left;margin-top:6px;">✓ All 4 corners<br>✓ Full color<br>✓ Clear & sharp</div>
+      </div>
+      <div class="cmp-box bad">
+        <div class="cmp-lbl bad"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>Rejected</div>
+        <svg width="110" height="76" viewBox="0 0 110 76">
+          <clipPath id="cc"><polygon points="5,4 105,4 105,54 78,72 5,72"/></clipPath>
+          <rect x="5" y="4" width="100" height="68" rx="5" fill="#fecaca" stroke="#dc2626" stroke-width="1.5" clip-path="url(#cc)"/>
+          <rect x="13" y="12" width="26" height="32" rx="3" fill="#fca5a5" stroke="#dc2626" stroke-width="1" clip-path="url(#cc)"/>
+          <circle cx="26" cy="22" r="6" fill="#dc2626" opacity=".3" clip-path="url(#cc)"/>
+          <polygon points="78,72 105,54 105,72" fill="#dc2626" opacity=".6"/>
+          <text x="84" y="68" font-size="8.5" fill="#fff" font-weight="bold">cut!</text>
+        </svg>
+        <div style="font-size:10.5px;color:#991b1b;font-weight:600;text-align:left;margin-top:6px;">✗ Corner cut off<br>✗ B&amp;W scan<br>✗ Glare / blurry</div>
+      </div>
+    </div>
+    <div class="chk-list">
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>All 4 corners visible with a small border around</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Full color — smartphone photo is fine</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Must be valid for 6+ months from your travel date</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>No black & white scans</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>Do not photograph through plastic or glass</div>
+    </div>
+    <button class="guide-close-btn" onclick="closeGuide('passport')">Got it</button>
+  </div>
+</div>
+
+<!-- PHOTO -->
+<div class="guide-overlay" id="guide-photo" onclick="if(event.target===this)closeGuide('photo')">
+  <div class="guide-sheet">
+    <div class="guide-drag"></div>
+    <div class="guide-icon ic-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M3 9a2 2 0 0 1 2-2h1l2-3h4l2 3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+    <div class="guide-title">Biometric photo</div>
+    <div class="guide-desc">Plain white or light grey background, both ears visible, mouth closed, looking directly at camera.</div>
+    <div class="cmp">
+      <div class="cmp-box good">
+        <div class="cmp-lbl good"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2 9 6 13 14 4"/></svg>Accepted</div>
+        <svg width="90" height="105" viewBox="0 0 90 105">
+          <rect x="5" y="5" width="80" height="95" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+          <ellipse cx="45" cy="36" rx="17" ry="19" fill="#fbbf24" opacity=".8"/>
+          <ellipse cx="28" cy="36" rx="4.5" ry="6" fill="#fbbf24" opacity=".7"/>
+          <ellipse cx="62" cy="36" rx="4.5" ry="6" fill="#fbbf24" opacity=".7"/>
+          <ellipse cx="39" cy="33" rx="2.5" ry="3" fill="#1e293b"/>
+          <ellipse cx="51" cy="33" rx="2.5" ry="3" fill="#1e293b"/>
+          <path d="M41 43 q4 1.5 8 0" stroke="#92400e" stroke-width="1.2" fill="none"/>
+          <path d="M10 100 q8-22 35-17 q27 5 35 17" fill="#93c5fd" opacity=".5"/>
+        </svg>
+        <div style="font-size:10.5px;color:#166534;font-weight:600;text-align:left;margin-top:6px;">✓ White bg<br>✓ Both ears<br>✓ Neutral face</div>
+      </div>
+      <div class="cmp-box bad">
+        <div class="cmp-lbl bad"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>Rejected</div>
+        <svg width="90" height="105" viewBox="0 0 90 105">
+          <rect x="5" y="5" width="80" height="95" rx="6" fill="#fef9c3" stroke="#dc2626" stroke-width="1.5"/>
+          <line x1="5" y1="28" x2="85" y2="28" stroke="#fde68a" stroke-width="8"/>
+          <line x1="5" y1="55" x2="85" y2="55" stroke="#a7f3d0" stroke-width="8"/>
+          <g transform="rotate(-14, 45, 36)">
+            <ellipse cx="45" cy="36" rx="17" ry="19" fill="#fbbf24" opacity=".8"/>
+            <rect x="33" y="30" width="10" height="7" rx="3" fill="#1e293b" opacity=".9"/>
+            <rect x="46" y="30" width="10" height="7" rx="3" fill="#1e293b" opacity=".9"/>
+            <line x1="43" y1="33" x2="46" y2="33" stroke="#1e293b" stroke-width="1.5"/>
+            <path d="M36 44 q9 7 18 0" stroke="#92400e" stroke-width="1.5" fill="none"/>
+          </g>
+        </svg>
+        <div style="font-size:10.5px;color:#991b1b;font-weight:600;text-align:left;margin-top:6px;">✗ Busy bg<br>✗ Glasses<br>✗ Smiling</div>
+      </div>
+    </div>
+    <div class="chk-list">
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Plain white or light grey background</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Both ears fully visible</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Mouth closed, looking straight at camera</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>No glasses, hats, or shadows on face</div>
+    </div>
+    <button class="guide-close-btn" onclick="closeGuide('photo')">Got it</button>
+  </div>
+</div>
+
+<!-- TICKET -->
+<div class="guide-overlay" id="guide-ticket" onclick="if(event.target===this)closeGuide('ticket')">
+  <div class="guide-sheet">
+    <div class="guide-drag"></div>
+    <div class="guide-icon ic-ticket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M3 6l3 6-3 6M21 6l-3 6 3 6"/></svg></div>
+    <div class="guide-title">Return ticket</div>
+    <div class="guide-desc">A confirmed booking showing both outbound and return flights. Proof you will leave before visa expires.</div>
+    <div class="mock-box">
+      <div class="mock-label">Email confirmation — example</div>
+      <div style="background:#fff;border-radius:8px;padding:10px;border:1px solid #e2e8f0;">
+        <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">✈️ Booking confirmed</div>
+        <div class="mock-row"><span class="k">Passenger</span><span class="v">JAN KOWALSKI</span></div>
+        <div class="mock-row"><span class="k">Outbound</span><span class="v">WAW→MCT FR1234 12 Jun</span></div>
+        <div class="mock-row"><span class="k">Return</span><span class="v hi">MCT→WAW FR5678 22 Jun ✓</span></div>
+      </div>
+    </div>
+    <div class="chk-list">
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Must include the return/home flight</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Show flight number, date, and full name</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>Search results or fare pages not accepted</div>
+    </div>
+    <button class="guide-close-btn" onclick="closeGuide('ticket')">Got it</button>
+  </div>
+</div>
+
+<!-- HOTEL -->
+<div class="guide-overlay" id="guide-hotel" onclick="if(event.target===this)closeGuide('hotel')">
+  <div class="guide-sheet">
+    <div class="guide-drag"></div>
+    <div class="guide-icon ic-hotel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l9-6 9 6v12"/><rect x="9" y="14" width="6" height="7"/><path d="M9 10h.01M15 10h.01"/></svg></div>
+    <div class="guide-title">Hotel booking</div>
+    <div class="guide-desc">Confirmed reservation with your full name, hotel, and check-in/check-out dates covering your entire stay.</div>
+    <div class="mock-box">
+      <div class="mock-label">Booking.com — example</div>
+      <div style="background:#fff;border-radius:8px;padding:10px;border:1px solid #e2e8f0;">
+        <div class="mock-row"><span class="k">Guest</span><span class="v hi">JAN KOWALSKI ✓</span></div>
+        <div class="mock-row"><span class="k">Hotel</span><span class="v">Grand Muscat Hotel</span></div>
+        <div class="mock-row"><span class="k">Check-in</span><span class="v">12 Jun 2026</span></div>
+        <div class="mock-row"><span class="k">Check-out</span><span class="v">22 Jun 2026</span></div>
+        <div class="mock-row"><span class="k">Status</span><span class="v hi">Confirmed ✓</span></div>
+      </div>
+    </div>
+    <div class="chk-list">
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Your full name must be visible</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Booking.com / Airbnb / Hotels.com accepted</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>"Pending" bookings not accepted</div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-title">Haven't booked yet?</div>
+      <ul class="tip-list"><li>Make a free refundable booking on Booking.com, use the confirmation, cancel later if needed</li></ul>
+    </div>
+    <button class="guide-close-btn" onclick="closeGuide('hotel')">Got it</button>
+  </div>
+</div>
+
+<!-- GCC -->
+<div class="guide-overlay" id="guide-gcc" onclick="if(event.target===this)closeGuide('gcc')">
+  <div class="guide-sheet">
+    <div class="guide-drag"></div>
+    <div class="guide-icon ic-gcc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4M15 15h3"/></svg></div>
+    <div class="guide-title">GCC Resident Card / Visa</div>
+    <div class="guide-desc">If you live in a Gulf country (UAE, Saudi, Kuwait, Qatar, Bahrain, Oman) you need your residency document.</div>
+    <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;font-size:12.5px;color:#92400e;line-height:1.6;">
+      <strong>UAE residents:</strong> Emirates ID (front + back) or UAE Residence Visa stamp in passport.<br>
+      <strong>Other GCC:</strong> Equivalent residence permit or stamp.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:8px;">PASSPORT STAMP</div>
+        <svg width="110" height="64" viewBox="0 0 110 64">
+          <rect x="3" y="3" width="104" height="58" rx="4" fill="#fef9db" stroke="#d97706" stroke-width="1.5"/>
+          <rect x="10" y="10" width="90" height="42" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="55" y="23" text-anchor="middle" font-size="7" font-weight="700" fill="#92400e">UAE RESIDENCE VISA</text>
+          <rect x="14" y="28" width="36" height="9" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width=".8"/>
+          <text x="32" y="35" text-anchor="middle" font-size="6" fill="#166534">Issue: 15/01/2024 ✓</text>
+          <rect x="56" y="28" width="40" height="9" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width=".8"/>
+          <text x="76" y="35" text-anchor="middle" font-size="6" fill="#166534">Exp: 14/01/2027 ✓</text>
+          <text x="55" y="48" text-anchor="middle" font-size="6.5" fill="#92400e">JAN KOWALSKI</text>
+        </svg>
+        <div style="font-size:10.5px;color:#64748b;margin-top:4px;">Upload full passport page</div>
+      </div>
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:8px;">EMIRATES ID</div>
+        <svg width="110" height="64" viewBox="0 0 110 64">
+          <rect x="3" y="5" width="104" height="54" rx="8" fill="#1d4ed8"/>
+          <text x="55" y="19" text-anchor="middle" font-size="6" font-weight="700" fill="rgba(255,255,255,.6)" letter-spacing="2">EMIRATES ID</text>
+          <rect x="10" y="24" width="26" height="30" rx="3" fill="rgba(255,255,255,.15)"/>
+          <circle cx="23" cy="35" r="7" fill="rgba(255,255,255,.25)"/>
+          <rect x="42" y="26" width="60" height="4" rx="2" fill="rgba(255,255,255,.4)"/>
+          <rect x="42" y="35" width="48" height="3" rx="2" fill="rgba(255,255,255,.25)"/>
+          <rect x="42" y="48" width="58" height="7" rx="2" fill="rgba(220,252,231,.9)"/>
+          <text x="71" y="54" text-anchor="middle" font-size="6" fill="#166534" font-weight="700">Exp: 14/01/2027 ✓</text>
+        </svg>
+        <div style="font-size:10.5px;color:#64748b;margin-top:4px;">Upload front + back</div>
+      </div>
+    </div>
+    <div class="chk-list">
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Issued at least 3 months before travel</div>
+      <div class="chk-item ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><polyline points="6 10 9 13 14 7"/></svg>Valid for 3+ months after your travel date</div>
+      <div class="chk-item no"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><line x1="7" y1="10" x2="13" y2="10"/></svg>Work permit alone is not sufficient</div>
+    </div>
+    <button class="guide-close-btn" onclick="closeGuide('gcc')">Got it</button>
+  </div>
+</div>
+
+
+<script>
+// ── Data ──────────────────────────────────────────
+const DEST_DOCS = {"Armenia":["passport","photo","hotel"],"Aruba":["passport"],"Australia":["passport"],"Azerbaijan":["passport"],"Bahrain":["passport","ticket","gcc","hotel","bank"],"Benin":["passport"],"Brazil":["passport","photo"],"Burkina Faso":["passport","photo","hotel","vaccine","letter"],"Cambodia":["passport","photo","ticket","hotel","bank","letter"],"Djibouti":["passport","photo","ticket","hotel","letter"],"East Africa":["passport","photo","ticket","itinerary"],"Egypt":["passport","photo","ticket","hotel","gcc","letter"],"Ethiopia":["passport","photo"],"Georgia":["passport","photo"],"Guinea":["passport","photo","ticket","vaccine"],"India":["passport","photo","letter"],"Indonesia":["passport","photo","ticket"],"Iran":["passport","photo","ticket","hotel","itinerary"],"Israel":["passport"],"Japan":["passport","photo","ticket","hotel","bank","itinerary"],"Jordan":["passport"],"Kenya":["passport","photo","ticket","hotel","letter"],"Kuwait":["passport","photo","ticket","hotel","gcc"],"Kyrgyzstan":["passport","photo","ticket","hotel"],"Laos":["passport","photo","ticket"],"Malaysia":["passport","photo","ticket","hotel","bank"],"Mauritania":["passport","photo","ticket"],"Mongolia":["passport","photo","ticket"],"Morocco":["passport","photo","gcc","letter"],"Mozambique":["passport","photo","hotel","letter"],"Myanmar":["passport","photo","ticket","hotel"],"Namibia":["passport","photo","ticket","hotel","bank","letter","insurance"],"New Zealand":["passport","photo"],"Oman":["passport","photo","gcc"],"Pakistan":["passport","photo","ticket","letter"],"Qatar":["passport","photo","hotel","gcc"],"Russia":["passport","photo"],"Rwanda":["passport"],"Saudi Arabia":["passport","photo","gcc"],"Seychelles":["passport","photo","ticket","hotel","vaccine"],"Singapore":["passport","photo","ticket","hotel"],"South Korea":["passport","photo"],"South Sudan":["passport","photo","ticket","hotel","vaccine"],"Suriname":["passport","photo","ticket","hotel","letter"],"Tajikistan":["passport","photo","ticket"],"Tanzania":["passport","photo","ticket","letter"],"Thailand":["passport","photo","ticket","hotel","bank"],"Uganda":["passport","photo","ticket","letter","itinerary"],"Ukraine":["passport","photo","insurance"],"United Arab Emirates":["passport","photo","ticket","hotel"],"United Kingdom":["passport","photo"],"USA":["passport","photo"],"Uzbekistan":["passport","photo"],"Vanuatu":["passport","photo","ticket","hotel"],"Vietnam":["passport","photo","ticket"],"Zambia":["passport","photo","ticket"],"Zimbabwe":["passport","photo","hotel","letter"]};
+
+// Destinations where some nationalities are visa-free (simplified for demo)
+const VISA_FREE = {
+  "Oman":    ["British","American","German","French","Italian","Dutch","Spanish","Australian","Canadian"],
+  "Japan":   [],
+  "Bahrain": ["British","American","German","French","Italian","Dutch","Spanish","Australian","Canadian"],
+  "Thailand":["British","American","German","French","Italian","Dutch","Spanish","Australian","Canadian","Polish"],
+  "UAE":     ["British","American","German","French","Italian","Dutch","Spanish","Australian","Canadian"],
+};
+
+const GCC_DESTS = ["Bahrain","Egypt","Kuwait","Morocco","Oman","Qatar","Saudi Arabia"];
+
+const DOC_META = {
+  passport:  {label:'Passport copy',             sub:'Color, all 4 corners visible',         icon:'ic-passport'},
+  photo:     {label:'Photo',                     sub:'White background, both ears visible',   icon:'ic-photo'},
+  ticket:    {label:'Return ticket',             sub:'Full itinerary, both directions',       icon:'ic-ticket'},
+  hotel:     {label:'Hotel booking',             sub:'Confirmed, full name visible',          icon:'ic-hotel'},
+  bank:      {label:'Bank statement',            sub:'Last 3 months, minimum balance',        icon:'ic-bank'},
+  gcc:       {label:'GCC Resident Card',         sub:'Emirates ID or residence visa stamp',   icon:'ic-gcc'},
+  vaccine:   {label:'Yellow fever certificate',  sub:'ICV card — required at entry',          icon:'ic-vaccine'},
+  letter:    {label:'Invitation / cover letter', sub:'From host, employer or organizer',      icon:'ic-letter'},
+  itinerary: {label:'Travel itinerary',          sub:'Places + dates you plan to visit',      icon:'ic-itinerary'},
+  insurance: {label:'Travel insurance',          sub:'Covering min. €30,000',                 icon:'ic-insurance'},
+};
+
+const DOC_ICONS = {
+  passport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 17c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg>',
+  photo:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M3 9a2 2 0 0 1 2-2h1l2-3h4l2 3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  ticket:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M3 6l3 6-3 6M21 6l-3 6 3 6"/></svg>',
+  hotel:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l9-6 9 6v12"/><rect x="9" y="14" width="6" height="7"/><path d="M9 10h.01M15 10h.01"/></svg>',
+  bank:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>',
+  gcc:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4M15 15h3"/></svg>',
+  vaccine:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 9l-7-7-7 7v12h14z"/><path d="M9 21V12h6v9"/></svg>',
+  letter:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><polyline points="22,6 12,13 2,6"/></svg>',
+  itinerary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>',
+  insurance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-8 10-8 10S4 17 4 12V6z"/><polyline points="9 12 11 14 15 10"/></svg>',
+};
+
+const TOP_NATS = [
+  {flag:'🇵🇱', label:'Polska',        val:'Polish'},
+  {flag:'🇺🇦', label:'Ukraina',       val:'Ukrainian'},
+  {flag:'🇩🇪', label:'Niemcy',        val:'German'},
+  {flag:'🇬🇧', label:'UK',            val:'British'},
+  {flag:'🇮🇳', label:'Indie',         val:'Indian'},
+  {flag:'🇺🇸', label:'USA',           val:'American'},
+  {flag:'🇷🇺', label:'Rosja',         val:'Russian'},
+  {flag:'🇫🇷', label:'Francja',       val:'French'},
+  {flag:'🇸🇦', label:'Arabia Saud.',  val:'Saudi'},
+  {flag:'🇦🇪', label:'UAE',           val:'Emirati'},
+  {flag:'🇵🇭', label:'Filipiny',      val:'Philippine'},
+  {flag:'🇧🇩', label:'Bangladesz',    val:'Bangladeshi'},
+];
+
+// ── Helpers ───────────────────────────────────────
+const msgs = document.getElementById('chatMessages');
+document.getElementById('initTime').textContent = nowStr();
+
+function nowStr() {
+  const t = new Date();
+  return t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0');
+}
+function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function scroll() { msgs.scrollTop = msgs.scrollHeight; }
+
+function addUserBubble(text) {
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = '<div class="bubble">' + esc(text) + '</div>';
+  msgs.appendChild(d); scroll();
+}
+
+function addBotBubble(html, withMeta) {
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = '<div class="bubble">' + html + '</div>' + (withMeta !== false ? '<div class="msg-meta">Passi · ' + nowStr() + '</div>' : '');
+  msgs.appendChild(d); scroll();
+  return d;
+}
+
+function showTyping() {
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typing';
+  d.innerHTML = '<div class="bubble" style="padding:10px 14px;display:flex;gap:4px;align-items:center;max-width:60px"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msgs.appendChild(d); scroll();
+}
+function hideTyping() { const e = document.getElementById('typing'); if(e) e.remove(); }
+
+const PL_NAMES = {
+  'japonia':'Japan','japonie':'Japan','japonii':'Japan',
+  'bahrajn':'Bahrain','bahrajnu':'Bahrain',
+  'oman':'Oman','omanu':'Oman',
+  'tajlandia':'Thailand','tajlandii':'Thailand','tajlandię':'Thailand',
+  'indie':'India','indii':'India','indiach':'India',
+  'egipt':'Egypt','egiptu':'Egypt',
+  'kenia':'Kenya','kenii':'Kenya',
+  'maroko':'Morocco','maroku':'Morocco',
+  'katar':'Qatar','kataru':'Qatar',
+  'kuwejt':'Kuwait','kuwejtu':'Kuwait',
+  'arabia saudyjska':'Saudi Arabia','arabii saudyjskiej':'Saudi Arabia',
+  'zea':'United Arab Emirates','emiraty':'United Arab Emirates',
+  'australia':'Australia','australii':'Australia',
+  'usa':'USA','stany':'USA','stany zjednoczone':'USA',
+  'wielka brytania':'United Kingdom','uk':'United Kingdom',
+  'wietnam':'Vietnam','wietnamu':'Vietnam',
+  'singapur':'Singapore','singapuru':'Singapore',
+  'jordania':'Jordan','jordanii':'Jordan',
+  'gruzja':'Georgia','gruzji':'Georgia',
+};
+
+function detectDest(text) {
+  const lower = text.toLowerCase();
+  // Check Polish names first
+  for(const [pl, en] of Object.entries(PL_NAMES)) {
+    if(lower.includes(pl)) return en;
+  }
+  // Then English names
+  for(const dest of Object.keys(DEST_DOCS)) {
+    if(lower.includes(dest.toLowerCase())) return dest;
+  }
+  return null;
+}
+
+function isVisaFree(dest, nat) {
+  const free = VISA_FREE[dest];
+  if(!free) return false;
+  return free.includes(nat);
+}
+
+// ── Main send ────────────────────────────────────
+function userSend(text) {
+  if(!text || !text.trim()) return;
+  document.getElementById('chatInput').value = '';
+  addUserBubble(text);
+
+  // Status question
+  if(text.toLowerCase().includes('status')) {
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      const d = addBotBubble('Aby sprawdzić status Twojego wniosku, podaj swój <strong>numer ID wniosku</strong> (np. PA-2025-001234):');
+      scroll();
+    }, 600);
+    return;
+  }
+
+  // Generic / other question
+  if(text.includes('inne pytanie') || text.includes('Ile kosztuje')) {
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      const d = addBotBubble('Chętnie pomogę! O co chciałeś zapytać?');
+      scroll();
+    }, 500);
+    return;
+  }
+
+  const dest = detectDest(text);
+  showTyping();
+
+  setTimeout(() => {
+    hideTyping();
+    if(dest) {
+      // Ask for nationality first
+      const d = addBotBubble('Pytasz o <strong>' + dest + '</strong> — super!<br>Podaj swoją narodowość, sprawdzę czy potrzebujesz wizy.');
+      const card = buildNatPicker(dest);
+      d.appendChild(card); scroll();
+    } else {
+      // No destination found — ask which one
+      const d = addBotBubble('Na jaką destynację chcesz sprawdzić wymagania dokumentowe?');
+      const qr = document.createElement('div');
+      qr.className = 'qr-wrap';
+      ['Oman 🇴🇲','Japonia 🇯🇵','Bahrajn 🇧🇭','Tajlandia 🇹🇭','Indie 🇮🇳'].forEach(label => {
+        const b = document.createElement('button');
+        b.className = 'qr-btn'; b.textContent = label;
+        b.onclick = () => userSend(label);
+        qr.appendChild(b);
+      });
+      d.appendChild(qr); scroll();
+    }
+  }, 700);
+}
+
+// ── Nationality picker ────────────────────────────
+function buildNatPicker(dest) {
+  const wrap = document.createElement('div');
+  wrap.className = 'nat-card';
+  wrap.innerHTML = `
+    <div class="nat-card-title">Select your nationality</div>
+    <input class="nat-search" placeholder="Search country..." autocomplete="off">
+    <div class="nat-grid"></div>
+  `;
+  const grid = wrap.querySelector('.nat-grid');
+  const search = wrap.querySelector('.nat-search');
+  fillNatGrid(grid, dest, '');
+  search.addEventListener('input', () => fillNatGrid(grid, dest, search.value));
+  return wrap;
+}
+
+function fillNatGrid(grid, dest, filter) {
+  grid.innerHTML = '';
+  TOP_NATS
+    .filter(n => !filter || n.label.toLowerCase().includes(filter.toLowerCase()) || n.val.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'nat-btn';
+      btn.innerHTML = '<span class="nat-flag">' + n.flag + '</span>' + n.label;
+      btn.onclick = () => onNatSelected(dest, n);
+      grid.appendChild(btn);
+    });
+}
+
+// ── After nationality selected → visa check ───────
+function onNatSelected(dest, nat) {
+  // Remove the nat picker card
+  document.querySelectorAll('.nat-card').forEach(e => e.remove());
+  addUserBubble(nat.flag + ' ' + nat.label);
+  showTyping();
+
+  setTimeout(() => {
+    hideTyping();
+    const free = isVisaFree(dest, nat.val);
+
+    if(free) {
+      // Visa-free
+      addBotBubble('✅ Good news! <strong>' + nat.label + '</strong> passport holders do <strong>not</strong> need a visa for <strong>' + dest + '</strong>.<br><br>You can enter visa-free. Just make sure your passport is valid for at least 6 months from travel.');
+    } else {
+      // Visa required → show result card with doc button
+      showVisaRequiredCard(dest, nat);
+    }
+  }, 900);
+}
+
+// ── Visa required card ────────────────────────────
+function showVisaRequiredCard(dest, nat) {
+  const docs = DEST_DOCS[dest] || [];
+
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = '<div class="msg-meta">Passi · ' + nowStr() + '</div>';
+
+  const card = document.createElement('div');
+  card.className = 'visa-result';
+
+  // Header — visa required
+  const header = document.createElement('div');
+  header.className = 'visa-result-header needed';
+  header.innerHTML = `
+    <div class="visa-result-icon needed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+    </div>
+    <div>
+      <div class="visa-result-title">Visa required — ${dest}</div>
+      <div class="visa-result-sub">${nat.flag} ${nat.label} passport holders need a visa</div>
+    </div>
+  `;
+  card.appendChild(header);
+
+  // Doc trigger button — hidden initially, revealed with animation
+  const docBtn = document.createElement('div');
+  docBtn.className = 'doc-trigger-btn';
+  docBtn.style.opacity = '0';
+  docBtn.style.transform = 'translateY(6px)';
+  docBtn.style.transition = 'all .3s ease';
+  docBtn.innerHTML = `
+    <div class="doc-trigger-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    </div>
+    <div class="doc-trigger-body">
+      <div class="doc-trigger-label">View required documents (${docs.length})</div>
+      <div class="doc-trigger-sub">Tap to see what you need to upload</div>
+    </div>
+    <div class="doc-trigger-arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3l5 5-5 5"/></svg></div>
+  `;
+  docBtn.onclick = () => expandDocList(card, docBtn, dest, nat);
+  card.appendChild(docBtn);
+
+  d.appendChild(card);
+  msgs.appendChild(d);
+  scroll();
+
+  // Animate in the button after short delay
+  setTimeout(() => {
+    docBtn.style.opacity = '1';
+    docBtn.style.transform = 'translateY(0)';
+    scroll();
+  }, 400);
+}
+
+// ── Expand doc list ───────────────────────────────
+function expandDocList(card, triggerBtn, dest, nat) {
+  // Replace trigger button with full doc list
+  triggerBtn.remove();
+
+  const docs = DEST_DOCS[dest] || [];
+  const stdDocs = docs.filter(d => d !== 'gcc');
+  const hasGCC = docs.includes('gcc');
+
+  let html = '';
+
+  if(stdDocs.length > 0) {
+    html += '<div class="doc-section-label">Required for everyone</div>';
+    stdDocs.forEach(doc => {
+      if(!DOC_META[doc]) return;
+      const hasGuide = ['passport','photo','ticket','hotel','gcc','bank'].includes(doc);
+      html += `<div class="doc-item" onclick="${hasGuide ? "openGuide('" + doc + "')" : ''}">
+        <div class="doc-item-icon ${DOC_META[doc].icon}">${DOC_ICONS[doc] || ''}</div>
+        <div class="doc-item-body">
+          <div class="doc-item-label">${DOC_META[doc].label}</div>
+          <div class="doc-item-sub">${DOC_META[doc].sub}</div>
+        </div>
+        <div class="doc-item-arr">${hasGuide ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3l5 5-5 5"/></svg>' : ''}</div>
+      </div>`;
+    });
+  }
+
+  if(hasGCC) {
+    html += '<div class="doc-cond-section"><div class="doc-cond-badge">✦ GCC residents only</div>';
+    html += `<div class="doc-item" onclick="openGuide('gcc')">
+      <div class="doc-item-icon ${DOC_META.gcc.icon}">${DOC_ICONS.gcc}</div>
+      <div class="doc-item-body">
+        <div class="doc-item-label">${DOC_META.gcc.label}</div>
+        <div class="doc-item-sub">${DOC_META.gcc.sub}</div>
+      </div>
+      <div class="doc-item-arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3l5 5-5 5"/></svg></div>
+    </div></div>`;
+  }
+
+  html += '<div class="doc-footer-btns"><button class="doc-footer-btn">⬇ Download PDF</button><button class="doc-footer-btn" onclick="userSend(\'I have another question\')">💬 Ask question</button></div>';
+
+  const listEl = document.createElement('div');
+  listEl.innerHTML = html;
+  card.appendChild(listEl);
+  scroll();
+}
+
+// ── Guide sheets ──────────────────────────────────
+function openGuide(id) { const el = document.getElementById('guide-'+id); if(el) el.classList.add('open'); }
+function closeGuide(id) { const el = document.getElementById('guide-'+id); if(el) el.classList.remove('open'); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelectorAll('.guide-overlay.open').forEach(el=>el.classList.remove('open')); });
+</script>
+</body>
+</html>
